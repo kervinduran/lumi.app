@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lumi</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='35' fill='%23ffcf82'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background: radial-gradient(ellipse at top, #2a2d5a 0%, #1a1d3a 40%, #0a0d20 100%);
+    background-attachment: fixed;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .sans { font-family: 'Inter', system-ui, sans-serif; }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .italic { font-style: italic; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input, textarea { font-family: inherit; color: inherit; }
+  textarea { resize: none; }
+
+  #app { max-width: 28rem; margin: 0 auto; padding: 2rem 1.5rem; min-height: 100vh; display: flex; flex-direction: column; position: relative; z-index: 10; }
+
+  /* Estrellas */
+  .stars { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .star { position: absolute; border-radius: 50%; background: #fef3c7; animation: twinkle 3s ease-in-out infinite; }
+  @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.9; } }
+
+  /* Lumi */
+  .lumi-wrapper { display: flex; justify-content: center; align-items: center; }
+  .lumi {
+    animation: float 6s ease-in-out infinite, glow 4s ease-in-out infinite;
+    transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    25% { transform: translateY(-8px) translateX(3px); }
+    50% { transform: translateY(-12px) translateX(0); }
+    75% { transform: translateY(-6px) translateX(-3px); }
+  }
+  @keyframes glow {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 207, 130, 0.6)) drop-shadow(0 0 40px rgba(255, 180, 100, 0.4)); }
+    50% { filter: drop-shadow(0 0 35px rgba(255, 220, 150, 0.8)) drop-shadow(0 0 70px rgba(255, 190, 120, 0.5)); }
+  }
+
+  /* Header */
+  .label-top { font-family: 'Inter', sans-serif; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4em; color: rgba(254, 243, 199, 0.5); }
+  h1.greeting { font-size: 1.875rem; color: rgba(255, 251, 235, 0.9); margin-top: 0.5rem; font-style: italic; font-weight: 400; }
+  h2.title { font-size: 1.5rem; color: rgba(255, 251, 235, 0.9); margin-top: 0.5rem; font-style: italic; font-weight: 400; }
+  .subtitle { font-family: 'Inter', sans-serif; font-size: 0.75rem; color: rgba(254, 243, 199, 0.4); margin-top: 0.25rem; }
+
+  /* Buttons */
+  .btn-section {
+    display: block; width: 100%; padding: 0.75rem 1rem; margin-bottom: 0.5rem;
+    border-radius: 1rem; background: rgba(254, 243, 199, 0.05);
+    border: 1px solid rgba(254, 215, 170, 0.15);
+    text-align: left; transition: background 0.2s;
+  }
+  .btn-section:hover { background: rgba(254, 243, 199, 0.1); }
+  .btn-section .title { font-size: 1rem; color: rgba(255, 251, 235, 0.9); font-style: italic; }
+  .btn-section .sub { font-family: 'Inter', sans-serif; font-size: 0.75rem; color: rgba(254, 243, 199, 0.4); margin-top: 0.125rem; }
+  .btn-section .arrow { float: right; color: rgba(254, 215, 170, 0.4); margin-top: 0.5rem; }
+
+  .btn-primary {
+    width: 100%; padding: 1rem; border-radius: 1rem;
+    background: rgba(254, 215, 170, 0.2);
+    border: 1px solid rgba(254, 215, 170, 0.4);
+    color: rgba(255, 251, 235, 1); font-style: italic; font-size: 1.125rem;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover:not(:disabled) { background: rgba(254, 215, 170, 0.3); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-secondary {
+    width: 100%; padding: 1rem; border-radius: 1rem;
+    background: rgba(254, 243, 199, 0.05);
+    border: 1px solid rgba(254, 215, 170, 0.2);
+    color: rgba(254, 243, 199, 0.7); font-style: italic;
+    transition: background 0.2s;
+  }
+  .btn-secondary:hover { background: rgba(254, 243, 199, 0.1); }
+
+  .btn-back { color: rgba(254, 215, 170, 0.5); font-family: 'Inter', sans-serif; font-size: 0.875rem; margin-bottom: 0.5rem; align-self: flex-start; }
+  .btn-back:hover { color: rgba(254, 215, 170, 0.8); }
+
+  .section-label { font-family: 'Inter', sans-serif; font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.3em; color: rgba(254, 215, 170, 0.4); margin: 1rem 0 0.5rem 0.25rem; }
+
+  textarea, input[type="text"], input[type="number"] {
+    width: 100%; padding: 1rem; border-radius: 1rem;
+    background: rgba(254, 243, 199, 0.05);
+    border: 1px solid rgba(254, 215, 170, 0.2);
+    color: rgba(255, 251, 235, 0.9); font-family: 'Inter', sans-serif; font-size: 0.875rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  textarea:focus, input:focus { border-color: rgba(254, 215, 170, 0.4); }
+  textarea::placeholder, input::placeholder { color: rgba(254, 243, 199, 0.3); }
+
+  .fade-in { animation: fade-in 0.6s ease-out forwards; }
+  @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .text-prose { color: rgba(255, 251, 235, 0.8); font-size: 1.125rem; font-style: italic; line-height: 1.6; margin-bottom: 1rem; }
+  .text-citation { font-family: 'Inter', sans-serif; font-size: 0.75rem; color: rgba(254, 243, 199, 0.5); font-style: italic; margin-top: 1rem; }
+  .accent { color: #fcd34d; }
+
+  /* Mood grid */
+  .mood-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-top: 1.5rem; }
+  .mood-btn {
+    aspect-ratio: 1; border-radius: 1rem; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; transition: all 0.2s;
+    background: rgba(254, 243, 199, 0.05); border: 1px solid rgba(254, 215, 170, 0.15);
+  }
+  .mood-btn:hover { background: rgba(254, 243, 199, 0.1); }
+  .mood-btn.selected { background: rgba(254, 215, 170, 0.2); border: 2px solid rgba(254, 215, 170, 0.6); transform: scale(1.05); }
+  .mood-btn .emoji { font-size: 1.875rem; }
+  .mood-btn .label { font-family: 'Inter', sans-serif; font-size: 0.625rem; color: rgba(254, 243, 199, 0.6); margin-top: 0.25rem; text-align: center; padding: 0 0.25rem; }
+
+  /* River */
+  .river {
+    position: relative; flex: 1; margin: 1rem 0; border-radius: 1rem; overflow: hidden;
+    background: linear-gradient(180deg, rgba(30,40,80,0.6) 0%, rgba(50,80,140,0.5) 50%, rgba(30,40,80,0.6) 100%);
+    min-height: 280px;
+  }
+  .leaf-floating {
+    position: absolute; left: 0;
+    animation: drift-right 15s linear forwards;
+  }
+  @keyframes drift-right {
+    0% { transform: translateX(-100px) translateY(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateX(120vw) translateY(20px) rotate(360deg); opacity: 0; }
+  }
+  .leaf-text {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 0 0.75rem; font-size: 0.625rem; color: #1c1917; font-style: italic; text-align: center;
+    line-height: 1.1; text-shadow: 0 0 4px rgba(255,255,255,0.5);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* Counter */
+  .counter-big { font-size: 3rem; color: rgba(255, 251, 235, 0.7); font-style: italic; }
+  .counter-huge { font-size: 3.75rem; color: rgba(252, 211, 77, 0.8); font-style: italic; }
+  .counter-label { font-family: 'Inter', sans-serif; font-size: 0.75rem; color: rgba(254, 243, 199, 0.4); margin-top: 0.5rem; }
+
+  .progress-row { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .progress-bar { flex: 1; height: 0.25rem; border-radius: 9999px; background: rgba(254, 215, 170, 0.15); }
+  .progress-bar.active { background: rgba(254, 215, 170, 0.6); }
+
+  .pill {
+    display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px;
+    background: rgba(254, 215, 170, 0.2); color: rgba(255, 251, 235, 0.9);
+    font-size: 0.75rem; font-family: 'Inter', sans-serif;
+  }
+
+  .info-card {
+    padding: 1rem; border-radius: 1rem;
+    background: rgba(254, 243, 199, 0.05); border: 1px solid rgba(254, 215, 170, 0.15);
+    margin-bottom: 0.75rem;
+  }
+
+  .center { text-align: center; }
+  .my-auto { margin-top: auto; margin-bottom: auto; }
+  .flex-center-col { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; }
+  .gap-2 { gap: 0.5rem; }
+  .gap-3 { gap: 0.75rem; }
+  .mt-4 { margin-top: 1rem; }
+  .mt-6 { margin-top: 1.5rem; }
+  .mb-3 { margin-bottom: 0.75rem; }
+  .mb-4 { margin-bottom: 1rem; }
+  .space-y-2 > * + * { margin-top: 0.5rem; }
+  .space-y-3 > * + * { margin-top: 0.75rem; }
+  .space-y-4 > * + * { margin-top: 1rem; }
+  .flex { display: flex; }
+  .flex-col { flex-direction: column; }
+  .flex-1 { flex: 1; }
+  .items-center { align-items: center; }
+  .justify-center { justify-content: center; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+
+  .pattern-btn {
+    padding: 0.75rem; border-radius: 0.75rem; font-family: 'Inter', sans-serif; font-size: 0.75rem;
+    background: rgba(254, 243, 199, 0.05); border: 1px solid rgba(254, 215, 170, 0.1);
+    color: rgba(254, 243, 199, 0.6);
+  }
+  .pattern-btn.active { background: rgba(254, 215, 170, 0.2); border: 1px solid rgba(254, 215, 170, 0.4); color: rgba(255, 251, 235, 1); }
+
+  .footer-link { color: rgba(254, 243, 199, 0.4); font-family: 'Inter', sans-serif; font-size: 0.75rem; padding: 0.5rem; text-align: center; }
+  .footer-link:hover { color: rgba(254, 243, 199, 0.7); }
+
+  .history-item { padding: 1rem; border-radius: 1rem; background: rgba(254, 243, 199, 0.05); border: 1px solid rgba(254, 215, 170, 0.15); margin-bottom: 0.5rem; }
+  .history-row { display: flex; gap: 0.75rem; align-items: flex-start; }
+  .history-emoji { font-size: 1.5rem; }
+  .history-meta { display: flex; justify-content: space-between; align-items: baseline; }
+  .history-time { font-family: 'Inter', sans-serif; font-size: 0.75rem; color: rgba(254, 243, 199, 0.4); }
+  .history-note { font-family: 'Inter', sans-serif; font-size: 0.875rem; color: rgba(254, 243, 199, 0.6); margin-top: 0.25rem; word-break: break-word; }
+
+  .reminder {
+    margin-bottom: 0.75rem; padding: 0.75rem; border-radius: 1rem;
+    background: rgba(254, 215, 170, 0.2); border: 1px solid rgba(254, 215, 170, 0.4);
+    text-align: left;
+  }
+  .reminder .title { color: rgba(255, 251, 235, 0.9); font-style: italic; font-size: 0.875rem; }
+  .reminder .sub { color: rgba(254, 243, 199, 0.6); font-family: 'Inter', sans-serif; font-size: 0.75rem; margin-top: 0.125rem; }
+
+  .hidden { display: none; }
+
+  .badge-config { color: rgba(254, 243, 199, 0.5); font-family: 'Inter', sans-serif; font-size: 0.75rem; margin-top: 0.5rem; display: inline-block; }
+  .badge-config:hover { color: rgba(254, 243, 199, 0.8); }
+
+  .config-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 0.75rem; }
+  .config-label { font-family: 'Inter', sans-serif; font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(254, 243, 199, 0.5); }
+  .config-input {
+    width: 100%; padding: 0.5rem; border-radius: 0.5rem;
+    background: rgba(254, 243, 199, 0.1); border: 1px solid rgba(254, 215, 170, 0.2);
+    color: rgba(255, 251, 235, 1); font-family: 'Inter', sans-serif; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div id="app"></div>
+
+<script>
+// ============== ESTADO Y PERSISTENCIA ==============
+const state = {
+  view: 'home',
+  journal: [],
+  worries: [],
+  worryWindow: { hour: 19, minute: 0, duration: 20 },
+  ephemeral: {} // datos por vista
+};
+
+function load() {
+  try {
+    const j = localStorage.getItem('lumi-journal');
+    if (j) state.journal = JSON.parse(j);
+    const w = localStorage.getItem('lumi-worries');
+    if (w) state.worries = JSON.parse(w);
+    const ww = localStorage.getItem('lumi-worry-window');
+    if (ww) state.worryWindow = JSON.parse(ww);
+  } catch(e) {}
+}
+function saveJournal() { try { localStorage.setItem('lumi-journal', JSON.stringify(state.journal)); } catch(e){} }
+function saveWorries() { try { localStorage.setItem('lumi-worries', JSON.stringify(state.worries)); } catch(e){} }
+function saveWorryWindow() { try { localStorage.setItem('lumi-worry-window', JSON.stringify(state.worryWindow)); } catch(e){} }
+
+function nav(view) { state.view = view; state.ephemeral = {}; clearTimers(); render(); }
+
+// timers globales
+let activeTimers = [];
+function setT(fn, ms) { const t = setTimeout(fn, ms); activeTimers.push(t); return t; }
+function setI(fn, ms) { const t = setInterval(fn, ms); activeTimers.push(t); return t; }
+function clearTimers() { activeTimers.forEach(t => { clearTimeout(t); clearInterval(t); }); activeTimers = []; }
+
+// ============== ESTRELLAS ==============
+function makeStars() {
+  const c = document.getElementById('stars');
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 1;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDelay = Math.random() * 3 + 's';
+    s.style.animationDuration = (Math.random() * 3 + 2) + 's';
+    c.appendChild(s);
+  }
+}
+
+// ============== LUMI SVG ==============
+function lumiSVG(scale = 1) {
+  return `
+  <div class="lumi-wrapper">
+    <div class="lumi" style="width: ${200*scale}px; height: ${240*scale}px;" id="lumi-creature">
+      <svg viewBox="0 0 200 240" width="100%" height="100%">
+        <defs>
+          <radialGradient id="bodyGlow" cx="50%" cy="40%" r="50%">
+            <stop offset="0%" stop-color="#fff4d6" stop-opacity="1"/>
+            <stop offset="40%" stop-color="#ffcf82" stop-opacity="0.9"/>
+            <stop offset="80%" stop-color="#ff9a5c" stop-opacity="0.5"/>
+            <stop offset="100%" stop-color="#d4734a" stop-opacity="0.2"/>
+          </radialGradient>
+          <radialGradient id="innerLight" cx="50%" cy="50%" r="40%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#ffe8b8" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="tentacleGrad" cx="50%" cy="0%" r="100%">
+            <stop offset="0%" stop-color="#ffcf82" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#ffcf82" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="100" cy="90" rx="85" ry="75" fill="url(#bodyGlow)" opacity="0.3"/>
+        <path d="M 40 100 Q 40 40 100 35 Q 160 40 160 100 Q 160 115 150 120 Q 100 125 50 120 Q 40 115 40 100 Z" fill="url(#bodyGlow)"/>
+        <ellipse cx="100" cy="80" rx="35" ry="30" fill="url(#innerLight)"/>
+        <circle cx="100" cy="75" r="12" fill="#fffce8" opacity="0.95"/>
+        <circle cx="100" cy="75" r="6" fill="#ffffff"/>
+        <ellipse cx="82" cy="85" rx="3" ry="4" fill="#3d2817"/>
+        <ellipse cx="118" cy="85" rx="3" ry="4" fill="#3d2817"/>
+        <circle cx="83" cy="84" r="1" fill="#fff"/>
+        <circle cx="119" cy="84" r="1" fill="#fff"/>
+        <path d="M 92 98 Q 100 102 108 98" fill="none" stroke="#5a3a20" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+        ${[0,1,2,3,4].map(i => {
+          const x = 60 + i*20;
+          return `
+            <g>
+              <path d="M ${x} 118 Q ${x + (i%2===0?3:-3)} ${145+i*5} ${x + (i%2===0?-2:2)} ${175+i*8}"
+                fill="none" stroke="url(#tentacleGrad)" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="${x + (i%2===0?-2:2)}" cy="${175+i*8}" r="2" fill="#fff4d6" opacity="0.8"/>
+            </g>`;
+        }).join('')}
+      </svg>
+    </div>
+  </div>`;
+}
+
+// ============== RENDER ROUTER ==============
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  app.className = 'fade-in';
+  // Re-trigger animation
+  void app.offsetWidth;
+
+  switch(state.view) {
+    case 'home': renderHome(app); break;
+    case 'park': renderPark(app); break;
+    case 'leaves': renderLeaves(app); break;
+    case 'reframe': renderReframe(app); break;
+    case 'noticer': renderNoticer(app); break;
+    case 'breathe': renderBreathe(app); break;
+    case 'grounding': renderGrounding(app); break;
+    case 'walk': renderWalk(app); break;
+    case 'journal': renderJournal(app); break;
+    case 'company': renderCompany(app); break;
+    case 'thank-mind': renderThankMind(app); break;
+    case 'worry-time': renderWorryTime(app); break;
+    case 'history': renderHistory(app); break;
+  }
+}
+
+function backBtn(target = 'home') {
+  return `<button class="btn-back" onclick="nav('${target}')">← volver</button>`;
+}
+
+// ============== HOME ==============
+function renderHome(app) {
+  const hour = new Date().getHours();
+  const greetings = {
+    morning: ['Buenos días', 'Qué bueno verte', 'Aquí estoy'],
+    afternoon: ['Hola de nuevo', 'Aquí sigo contigo', 'Tómate un momento'],
+    evening: ['Buenas noches', 'Respira, ya casi acaba el día', 'Aquí estoy si me necesitas'],
+  };
+  let t = 'afternoon';
+  if (hour < 12) t = 'morning';
+  if (hour >= 19) t = 'evening';
+  const o = greetings[t];
+  const greeting = o[Math.floor(Math.random() * o.length)];
+
+  const pending = state.worries.filter(w => !w.processed).length;
+  const isWorryTime = () => {
+    const now = new Date();
+    const start = new Date();
+    start.setHours(state.worryWindow.hour, state.worryWindow.minute, 0);
+    const end = new Date(start.getTime() + state.worryWindow.duration * 60000);
+    return now >= start && now <= end;
+  };
+
+  app.innerHTML = `
+    <div class="center" style="padding-top: 0.5rem;">
+      <p class="label-top">Lumi</p>
+      <h1 class="greeting">${greeting}</h1>
+    </div>
+
+    <div style="flex: 1; display: flex; align-items: center; justify-content: center; margin: 1rem 0;">
+      ${lumiSVG(1)}
+    </div>
+
+    ${pending > 0 && isWorryTime() ? `
+      <button class="reminder" onclick="nav('worry-time')">
+        <p class="title">Es tu hora de pensar</p>
+        <p class="sub">Tienes ${pending} ${pending === 1 ? 'pensamiento aparcado' : 'pensamientos aparcados'}</p>
+      </button>
+    ` : ''}
+
+    <p class="section-label">Cuando mi mente no para</p>
+    <button class="btn-section" onclick="nav('park')">
+      <span class="arrow">→</span>
+      <div class="title">Aparcar un pensamiento</div>
+      <div class="sub">Sácalo de tu cabeza, vuelve a él después</div>
+    </button>
+    <button class="btn-section" onclick="nav('leaves')">
+      <span class="arrow">→</span>
+      <div class="title">Hojas en el río</div>
+      <div class="sub">Observa tus pensamientos pasar</div>
+    </button>
+    <button class="btn-section" onclick="nav('reframe')">
+      <span class="arrow">→</span>
+      <div class="title">De por qué a cómo</div>
+      <div class="sub">Cambia la pregunta, cambia el ruido</div>
+    </button>
+    <button class="btn-section" onclick="nav('noticer')">
+      <span class="arrow">→</span>
+      <div class="title">Solo notar</div>
+      <div class="sub">Date cuenta sin pelear</div>
+    </button>
+
+    <p class="section-label">Volver al cuerpo y al ahora</p>
+    <button class="btn-section" onclick="nav('breathe')">
+      <span class="arrow">→</span>
+      <div class="title">Respirar conmigo</div>
+      <div class="sub">Sincroniza tu respiración con Lumi</div>
+    </button>
+    <button class="btn-section" onclick="nav('grounding')">
+      <span class="arrow">→</span>
+      <div class="title">Volver al presente</div>
+      <div class="sub">Ejercicio 5-4-3-2-1</div>
+    </button>
+    <button class="btn-section" onclick="nav('walk')">
+      <span class="arrow">→</span>
+      <div class="title">Caminar 10 minutos</div>
+      <div class="sub">El cuerpo interrumpe el bucle</div>
+    </button>
+
+    <p class="section-label">Acompañarme</p>
+    <button class="btn-section" onclick="nav('journal')">
+      <span class="arrow">→</span>
+      <div class="title">¿Cómo te sientes?</div>
+      <div class="sub">Registra el momento, sin presión</div>
+    </button>
+    <button class="btn-section" onclick="nav('company')">
+      <span class="arrow">→</span>
+      <div class="title">Acompáñame un rato</div>
+      <div class="sub">Lumi se queda contigo</div>
+    </button>
+    <button class="btn-section" onclick="nav('thank-mind')">
+      <span class="arrow">→</span>
+      <div class="title">Gracias, mente</div>
+      <div class="sub">Para pensamientos que vuelven</div>
+    </button>
+
+    <div class="flex gap-3 mt-4">
+      <button class="footer-link" onclick="nav('worry-time')" style="flex:1;">
+        Mis pensamientos aparcados ${pending > 0 ? `(${pending})` : ''}
+      </button>
+      ${state.journal.length > 0 ? `
+        <button class="footer-link" onclick="nav('history')" style="flex:1;">
+          Mis registros (${state.journal.length})
+        </button>
+      ` : ''}
+    </div>
+  `;
+}
+
+// ============== APARCAR ==============
+function renderPark(app) {
+  const formatTime = () => `${state.worryWindow.hour}:${state.worryWindow.minute.toString().padStart(2,'0')}`;
+
+  app.innerHTML = `
+    ${backBtn()}
+    <div class="center mt-4">
+      <p class="label-top">Postergación</p>
+      <h2 class="title">Aparcar un pensamiento</h2>
+    </div>
+    <div class="flex-1 flex flex-col justify-center mt-4 mb-4" style="justify-content: center;">
+      <p class="text-prose">Está rondando algo, y eso está bien.</p>
+      <p class="text-prose">Pero no tienes que resolverlo ahora. Escríbelo, déjamelo, y vuelves a él a las <span class="accent italic">${formatTime()}</span>.</p>
+      <p class="text-citation">La postergación de la preocupación es una técnica CBT validada. Le enseñas a tu cerebro que puede esperar.</p>
+    </div>
+    <div class="space-y-2">
+      <textarea id="parkText" placeholder="¿Qué te está dando vueltas?" rows="4"></textarea>
+      <button class="btn-primary" onclick="saveParkedWorry()">Aparcarlo hasta las ${formatTime()}</button>
+    </div>
+  `;
+}
+function saveParkedWorry() {
+  const text = document.getElementById('parkText').value.trim();
+  if (!text) return;
+  state.worries.unshift({ id: Date.now(), text, timestamp: new Date().toISOString(), processed: false });
+  saveWorries();
+
+  const app = document.getElementById('app');
+  const formatTime = () => `${state.worryWindow.hour}:${state.worryWindow.minute.toString().padStart(2,'0')}`;
+  app.innerHTML = `
+    <div class="flex-center-col center fade-in">
+      ${lumiSVG(0.9)}
+      <p class="text-prose mt-6" style="font-size: 1.25rem;">Lo guardo yo por ti.</p>
+      <p class="sans" style="color: rgba(254, 243, 199, 0.6); font-size: 0.875rem; max-width: 18rem;">Vuelves a este pensamiento a las ${formatTime()}. Por ahora, sigue con lo tuyo.</p>
+    </div>
+  `;
+  setT(() => nav('home'), 3000);
+}
+
+// ============== HOJAS EN EL RÍO ==============
+function renderLeaves(app) {
+  if (!state.ephemeral.leavesStarted) {
+    app.innerHTML = `
+      ${backBtn()}
+      <div class="center mt-4">
+        <p class="label-top">Defusión cognitiva</p>
+        <h2 class="title">Hojas en el río</h2>
+      </div>
+      <div class="flex-1 flex flex-col mt-4 mb-4" style="justify-content: center;">
+        <p class="text-prose">Imagina un río suave que fluye delante de ti.</p>
+        <p class="text-prose">Cada pensamiento que llegue, en lugar de discutirlo o creerlo, lo pones sobre una hoja y lo dejas ir.</p>
+        <p class="text-prose">No buscas que se vayan. Solo los miras pasar.</p>
+        <p class="text-citation">Técnica de Acceptance and Commitment Therapy (Russ Harris). No estás eliminando pensamientos: estás creando distancia con ellos.</p>
+      </div>
+      <button class="btn-primary" onclick="state.ephemeral.leavesStarted = true; render();">Empezar</button>
+    `;
+    return;
+  }
+
+  app.innerHTML = `
+    ${backBtn()}
+    <div class="center mt-4">
+      <h2 class="title" style="font-size: 1.25rem;">Pon tu pensamiento en una hoja</h2>
+      <p class="subtitle">No tienes que creerlo. Solo obsérvalo flotar.</p>
+    </div>
+    <div class="river" id="river"></div>
+    <div class="space-y-2">
+      <textarea id="leafText" placeholder="Escribe el pensamiento que llega..." rows="2"></textarea>
+      <button class="btn-primary" onclick="releaseLeaf()">Soltarlo en el río</button>
+    </div>
+  `;
+}
+let leafCount = 0;
+function releaseLeaf() {
+  const input = document.getElementById('leafText');
+  const text = input.value.trim();
+  if (!text) return;
+  const river = document.getElementById('river');
+  const i = leafCount++;
+  const leaf = document.createElement('div');
+  leaf.className = 'leaf-floating';
+  leaf.style.top = (30 + (i % 4) * 60) + 'px';
+  leaf.innerHTML = `
+    <div style="position: relative; width: 80px; height: 40px;">
+      <svg width="80" height="40" viewBox="0 0 80 40">
+        <path d="M 5 20 Q 10 5 40 5 Q 70 5 75 20 Q 70 35 40 35 Q 10 35 5 20 Z"
+          fill="#8db377" stroke="#5e8c4f" stroke-width="1" opacity="0.9"/>
+        <path d="M 10 20 L 70 20" stroke="#5e8c4f" stroke-width="0.5" opacity="0.6"/>
+      </svg>
+      <div class="leaf-text">${escapeHtml(text)}</div>
+    </div>
+  `;
+  river.appendChild(leaf);
+  input.value = '';
+  setT(() => { if (leaf.parentNode) leaf.remove(); }, 15000);
+}
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// ============== DE POR QUÉ A CÓMO ==============
+function renderReframe(app) {
+  const step = state.ephemeral.reframeStep || 0;
+  if (step === 0) {
+    app.innerHTML = `
+      ${backBtn()}
+      <div class="center mt-4">
+        <p class="label-top">Reencuadre</p>
+        <h2 class="title">De por qué a cómo</h2>
+      </div>
+      <div class="flex-1 flex flex-col mt-4 mb-4" style="justify-content: center;">
+        <p class="text-prose">Cuando rumiamos, solemos preguntar <span class="accent italic">¿por qué?</span></p>
+        <p class="text-prose">Pero esa pregunta es abstracta y nunca llega a un final. La mente da vueltas y vueltas.</p>
+        <p class="text-prose">Vamos a cambiarla por <span class="accent italic">¿cómo?</span> o <span class="accent italic">¿qué ahora?</span></p>
+        <p class="text-citation">Basado en el trabajo de Edward Watkins (Rumination-Focused CBT). Pasar de pensamiento abstracto a concreto reduce la rumiación.</p>
+      </div>
+      <button class="btn-primary" onclick="state.ephemeral.reframeStep = 1; render();">Probarlo</button>
+    `;
+  } else if (step === 1) {
+    app.innerHTML = `
+      ${backBtn()}
+      <div class="center mt-4">
+        <h2 class="title" style="font-size: 1.25rem;">¿Qué pregunta da vueltas?</h2>
+        <p class="subtitle">Escríbela tal como te suena</p>
+      </div>
+      <div class="flex-1 flex flex-col mt-4 mb-4" style="justify-content: center;">
+        <textarea id="whyText" placeholder="¿Por qué...?" rows="3">${state.ephemeral.why || ''}</textarea>
+        <div class="mt-4 space-y-2">
+          <p class="sans" style="color: rgba(254, 243, 199, 0.5); font-size: 0.75rem;">Ejemplos:</p>
+          <button class="btn-section" onclick="document.getElementById('whyText').value = '¿Por qué siempre me pasa esto?';">¿Por qué siempre me pasa esto?</button>
+          <button class="btn-section" onclick="document.getElementById('whyText').value = '¿Por qué soy así?';">¿Por qué soy así?</button>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="state.ephemeral.why = document.getElementById('whyText').value.trim(); if(state.ephemeral.why) { state.ephemeral.reframeStep = 2; render(); }">Siguiente</button>
+    `;
+  } else if (step === 2) {
+    app.innerHTML = `
+      ${backBtn()}
+      <div class="center mt-4">
+        <h2 class="title" style="font-size: 1.25rem;">Ahora hazla concreta</h2>
+        <p class="subtitle">Cambia el "por qué" por un "qué" o "cómo" específico</p>
+      </div>
+      <div class="info-card mt-4">
+        <p class="sans" style="color: rgba(254, 243, 199, 0.4); font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.1em;">tu pregunta original</p>
+        <p class="italic" style="color: rgba(255, 251, 235, 0.7); margin-top: 0.25rem;">${escapeHtml(state.ephemeral.why)}</p>
+      </div>
+      <div class="flex-1 flex flex-col">
+        <textarea id="howText" placeholder="¿Qué pasó exactamente? ¿Cómo me sentí? ¿Qué necesito ahora?" rows="4">${state.ephemeral.how || ''}</textarea>
+        <div class="mt-4 space-y-2">
+          <p class="sans" style="color: rgba(254, 243, 199, 0.5); font-size: 0.75rem;">Plantillas:</p>
+          <button class="btn-section" onclick="document.getElementById('howText').value = '¿Qué pasó exactamente en ese momento?';">¿Qué pasó exactamente?</button>
+          <button class="btn-section" onclick="document.getElementById('howText').value = '¿Qué necesito en los próximos 10 minutos?';">¿Qué necesito ahora?</button>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="state.ephemeral.how = document.getElementById('howText').value.trim(); if(state.ephemeral.how) { state.ephemeral.reframeStep = 3; render(); }">Siguiente</button>
+    `;
+  } else if (step === 3) {
+    app.innerHTML = `
+      ${backBtn()}
+      <div class="center mt-4">
+        <h2 class="title" style="font-size: 1.25rem;">Un paso minúsculo</h2>
+        <p class="subtitle">¿Qué puedes hacer en los próximos 5 minutos?</p>
+      </div>
+      <div class="flex-1 flex flex-col mt-4 mb-4" style="justify-content: center;">
+        <textarea id="tinyStep" placeholder="Algo concreto. Pequeño. Beber agua, escribir tres líneas..." rows="3"></textarea>
+        <p class="text-citation">No tiene que solucionar el problema. Solo tiene que sacarte del bucle.</p>
+      </div>
+      <button class="btn-primary" onclick="state.ephemeral.tiny = document.getElementById('tinyStep').value.trim(); state.ephemeral.reframeStep = 4; render();">Terminar</button>
+    `;
+  } else {
+    app.innerHTML = `
+      <div class="flex-center-col center">
+        ${lumiSVG(0.8)}
+        <p class="text-prose mt-6" style="font-size: 1.25rem;">Cambiaste la pregunta.</p>
+        ${state.ephemeral.tiny ? `<p class="sans" style="color: rgba(254, 243, 199, 0.6); font-size: 0.875rem; max-width: 18rem; margin-top: 0.75rem;">Tu paso: ${escapeHtml(state.ephemeral.tiny)}</p>` : ''}
+        <button class="btn-primary" style="margin-top: 2rem; max-width: 12rem;" onclick="nav('home')">Volver</button>
+      </div>
+    `;
+  }
+}
+
+// ============== SOLO NOTAR ==============
+function renderNoticer(app) {
+  const step = state.ephemeral.noticerStep || 0;
+  const prompts = [
+    { text: 'Estoy rumiando.', sub: 'Solo decirlo. Sin juzgarlo. Sin querer pararlo.' },
+    { text: 'Mi mente está haciendo lo que hace.', sub: 'No eres tu mente. Tú la observas.' },
+    { text: 'Esto es un pensamiento, no un hecho.', sub: 'Aunque suene cierto. Aunque suene urgente.' },
+    { text: 'No tengo que hacer nada con él.', sub: 'Puede estar ahí. Puedes seguir.' },
+    { text: 'Vuelve cuando quiera. Yo estoy aquí.', sub: 'La presencia no se gana. Ya está.' },
+  ];
+
+  if (step >= prompts.length) {
+    app.innerHTML = `
+      <div class="flex-center-col center">
+        ${lumiSVG(0.9)}
+        <p class="text-prose mt-6" style="font-size: 1.25rem;">Lo notaste. Eso ya es estar fuera del bucle.</p>
+        <button class="btn-primary" style="margin-top: 2rem; max-width: 12rem;" onclick="nav('home')">Volver</button>
+      </div>
+    `;
+    return;
+  }
+
+  app.innerHTML = `
+    ${backBtn()}
+    <div class="center mt-4">
+      <p class="label-top">Meta-conciencia</p>
+      <h2 class="title" style="font-size: 1.25rem;">Solo notar</h2>
+    </div>
+    <div class="flex-1 flex items-center justify-center">${lumiSVG(0.8)}</div>
+    <div class="center mb-4" style="padding: 0 1rem;">
+      <p class="italic" style="color: rgba(255, 251, 235, 0.95); font-size: 1.5rem; line-height: 1.5;">"${prompts[step].text}"</p>
+      <p class="sans italic" style="color: rgba(254, 243, 199, 0.6); font-size: 0.875rem; margin-top: 1rem;">${prompts[step].sub}</p>
+    </div>
+    <div class="progress-row">
+      ${prompts.map((_, i) => `<div class="progress-bar ${i <= step ? 'active' : ''}"></div>`).join('')}
+    </div>
+    <button class="btn-primary" onclick="state.ephemeral.noticerStep = ${step + 1}; render();">${step < prompts.length - 1 ? 'Siguiente' : 'Terminar'}</button>
+  `;
+}
+
+// ============== RESPIRACIÓN ==============
+function renderBreathe(app) {
+  const patterns = {
+    simple: { in: 4, hold: 0, out: 6, holdEmpty: 0, label: 'Suave' },
+    '478': { in: 4, hold: 7, out: 8, holdEmpty: 0, label: '4-7-8' },
+    square: { in: 4, hold: 4, out: 4, holdEmpty: 4, label: 'Cuadrada' },
+  };
+  if (!state.ephemeral.pattern) state.ephemeral.pattern = '478';
+  if (!state.ephemeral.phase) state.ephemeral.phase = 'ready';
+  const p = patterns[state.ephemeral.pattern];
+  const phase = state.ephemeral.phase;
+  const cycle = state.ephemeral.cycle || 0;
+  const count = state.ephemeral.count || 0;
+  const phaseLabels = { in: 'Inhala', hold: 'Mantén', out: 'Exhala', holdEmpty: 'Espera', ready: 'Cuando estés listo' };
+  const scale = (phase === 'in' || phase === 'hold') ? 1.3 : phase === 'ready' ? 1 : 0.75;
+  const duration = p[phase] || 1;
+
+  app.innerHTML = `
+    ${backBtn()}
+    <div class="center mt-4">
+      <p class="label-top">Respira</p>
+      <h2 class="title">${phase === 'ready' ? 'Sigue a Lumi' : phaseLabels[phase]}</h2>
+    </div>
+    <div class="flex-1 flex items-center justify-center">
+      <div id="lumiBreathe" style="transform: scale(${scale}); transition: transform ${duration}s cubic-bezier(0.4, 0, 0.2, 1);">
+        ${lumiSVG(1)}
+      </div>
+    </div>
+    ${phase !== 'ready' ? `
+      <div class="center mb-4">
+        <p class="counter-big">${(p[phase] || 0) - count}</p>
+        <p class="counter-label">${cycle} ${cycle === 1 ? 'ciclo' : 'ciclos'}</p>
+      </div>
+    ` : ''}
+    ${phase === 'ready' ? `
+      <div class="space-y-3">
+        <div class="grid-3">
+          ${Object.entries(patterns).map(([k,pp]) => `
+            <button class="pattern-btn ${state.ephemeral.pattern === k ? 'active' : ''}" onclick="state.ephemeral.pattern = '${k}'; render();">${pp.label}</button>
+          `).join('')}
+        </div>
+        <button class="btn-primary" onclick="startBreathe()">Empezar</button>
+      </div>
+    ` : `
+      <button class="btn-secondary" onclick="stopBreathe()">Terminar</button>
+    `}
+  `;
+}
+function startBreathe() {
+  state.ephemeral.phase = 'in';
+  state.ephemeral.count = 0;
+  state.ephemeral.cycle = 0;
+  render();
+  runBreatheTick();
+}
+function stopBreathe() {
+  clearTimers();
+  state.ephemeral.phase = 'ready';
+  render();
+}
+function runBreatheTick() {
+  const patterns = {
+    simple: { in: 4, hold: 0, out: 6, holdEmpty: 0 },
+    '478': { in: 4, hold: 7, out: 8, holdEmpty: 0 },
+    square: { in: 4, hold: 4, out: 4, holdEmpty: 4 },
+  };
+  setI(() => {
+    if (state.view !== 'breathe' || state.ephemeral.phase === 'ready') return;
+    const p = patterns[state.ephemeral.pattern];
+    state.ephemeral.count = (state.ephemeral.count || 0) + 1;
+    const limit = p[state.ephemeral.phase] || 0;
+    if (state.ephemeral.count >= limit) {
+      state.ephemeral.count = 0;
+      const ph = state.ephemeral.phase;
+      if (ph === 'in') state.ephemeral.phase = p.hold > 0 ? 'hold' : 'out';
+      else if (ph === 'hold') state.ephemeral.phase = 'out';
+      else if (ph === 'out') {
+        if (p.holdEmpty > 0) state.ephemeral.phase = 'holdEmpty';
+        else { state.ephemeral.cycle = (state.ephemeral.cycle || 0) + 1; state.ephemeral.phase = 'in'; }
+      } else if (ph === 'holdEmpty') {
+        state.ephemeral.cycle = (state.ephemeral.cycle || 0) + 1;
+        state.ephemeral.phase = 'in';
+      }
+    }
+    render();
+  }, 1000);
+}
+
+// ============== GROUNDING 5-4-3-2-1 ==============
+function renderGrounding(app) {
+  const steps = [
+    { count: 5, sense: 'que ves', hint: 'Mira a tu alrededor. Sin prisa.' },
+    { count: 4, sense: 'que puedes tocar', hint: 'Siente las texturas cerca de ti.' },
+    { count: 3, sense: 'que escuchas', hint: 'Aunque sea el silencio.' },
+    { count: 2, sense: 'que hueles', hint: 'O imagina un olor que te guste.' },
+    { count: 1, sense: 'que puedes saborear', hint: 'O simplemente nota tu boca.' },
+  ];
+  const step = state.ephemeral.gStep || 0;
+  if (state.ephemeral.gDone) {
+    app.innerHTML = `
+      <div class="flex-center-col center">
+        ${lumiSVG(0.9)}
+        <p class="text-prose mt-6" style="font-size: 1.25rem;">Estás aquí. Estás presente.</p>
+        <button class="btn-primary" style="margin-top: 2rem; max-width: 12rem;" onclick="nav('home')">Volver</button>
+      </div>
+    `;
+    return;
+  }
+  const c = steps[step];
+  app.innerHTML = `
+    ${backBtn()}
+    <div class="center mt-4">
+      <p class="label-top">Anclaje</p>
+      <h2 class="title">Volvamos al presente</h2>
+    </div>
+    <div class="flex-1 flex items-center justify-center">${lumiSVG(0.85)}</div>
+    <div class="center mb-4">
+      <p class="counter-huge">${c.count}</p>
+      <p class="italic" style="color: rgba(255, 251, 235, 0.9); font-size: 1.25rem; margin-top: 0.5rem;">cosas ${c.sense}</p>
+      <p class="sans" style="color: rgba(254, 243, 199, 0.4); font-size: 0.875rem; margin-top: 0.75rem;">${c.hint}</p>
+    </div>
+    <div class="progress-row">
+      ${steps.map((_,i) => `<div class="progress-bar ${i <= step ? 'active' : ''}"></div>`).join('')}
+    </div>
+    <button class="btn-primary" onclick="${step < steps.length - 1 ? `state.ephemeral.gStep = ${step+1}; render();` : `state.ephemeral.gDone = true; render();`}">${step < steps.length - 1 ? 'Siguiente' : 'Terminar'}</button>
+  `;
+}
+
+// ============== CAMINAR ==============
+function renderWalk(app) {
+  if (!state.ephemeral.walkStarted) {
+    app.innerHTML = `
+      ${backBtn()}
+      <div class="center mt-4">
+        <p class="label-top">Movimiento</p>
+        <h2 class="title">Caminar 10 minutos</h2>
+      </div>
+      <div class="flex-1 flex flex-col mt-4 mb-4" style="justify-content: center;">
+        <p class="text-prose">La rumiación es un bucle cognitivo. El cuerpo lo interrumpe.</p>
+        <p class="text-prose">Una caminata corta —dentro o fuera— baja la activación y reordena la mente.</p>
+        <p class="text-prose">No necesitas pensar en nada. Yo te voy a ir señalando cosas para mirar.</p>
+        <p class="text-citation">Bernstein et al. (Clinical Psychological Science, 2019): 10 minutos de caminata reducen rumiación de forma medible.</p>
+      </div>
+      <button class="btn-primary" onclick="startWalk()">Empezar</button>
+    `;
+    return;
+  }
+  if (state.ephemeral.walkDone) {
+    app.innerHTML = `
+      <div class="flex-center-col center">
+        ${lumiSVG(0.9)}
+        <p class="text-prose mt-6" style="font-size: 1.5rem;">Diez minutos.</p>
+        <p class="sans" style="color: rgba(254, 243, 199, 0.6); font-size: 0.875rem; max-width: 18rem; margin-top: 0.75rem;">Notarás que tu mente está más despejada que hace un rato. Eso lo hizo el cuerpo.</p>
+        <button class="btn-primary" style="margin-top: 2rem; max-width: 12rem;" onclick="nav('home')">Volver</button>
+      </div>
+    `;
+    return;
+  }
+  const prompts = [
+    'Siente tus pies tocando el suelo',
+    '¿Qué color ves más a menudo a tu alrededor?',
+    'Escucha el sonido más lejano que puedas',
+    '¿Qué temperatura tiene el aire en tu cara?',
+    'Cuenta cuántos pasos das hasta el próximo árbol o esquina',
+    'Mira hacia arriba. ¿Qué hay en el cielo?',
+    'Nota tres cosas que no habías mirado antes',
+    'Respira más lento que tu paso',
+    '¿Qué olor hay aquí ahora?',
+  ];
+  const TOTAL = 600;
+  const s = state.ephemeral.walkSec || 0;
+  const promptIndex = Math.floor(s / 70) % prompts.length;
+  const remain = TOTAL - s;
+  const m = Math.floor(remain / 60);
+  const sec = remain % 60;
+  const progress = (s / TOTAL) * 100;
+  app.innerHTML = `
+    ${backBtn()}
+    <div class="center mt-4">
+      <p class="label-top">Caminando contigo</p>
+      <p class="counter-big" style="margin-top: 0.5rem;">${m}:${sec.toString().padStart(2,'0')}</p>
+    </div>
+    <div class="flex-1 flex items-center justify-center">${lumiSVG(0.9)}</div>
+    <div class="center mb-4" style="padding: 0 1rem;">
+      <p class="italic" style="color: rgba(255, 251, 235, 0.9); font-size: 1.25rem; line-height: 1.5;">${prompts[promptIndex]}</p>
+    </div>
+    <div style="height: 0.25rem; background: rgba(254, 215, 170, 0.15); border-radius: 9999px; overflow: hidden; margin-bottom: 0.75rem;">
+      <div style="height: 100%; background: rgba(254, 215, 170, 0.6); width: ${progress}%; transition: width 1s linear;"></div>
+    </div>
+    <button class="btn-secondary" onclick="state.ephemeral.walkDone = true; clearTimers(); render();">Terminar antes</button>
+  `;
+}
+function startWalk() {
+  state.ephemeral.walkStarted = true;
+  state.ephemeral.walkSec = 0;
+  render();
+  setI(() => {
+    if (state.view !== 'walk' || state.ephemeral.walkDone) return;
+    state.ephemeral.walkSec = (state.ephemeral.walkSec || 0) + 1;
+    if (state.ephemeral.walkSec >= 600) {
+      state.ephemeral.walkDone = true;
+      clearTimers();
+    }
+    render();
+  }, 1000);
+}
+
+// ============== JOURNAL ==============
+function renderJournal(app) {
+  const moods = [
+    { emoji: '😌', label: 'En calma' }, { emoji: '😊', label: 'Bien' },
+    { emoji: '😐', label: 'Neutral' }, { emoji: '😰', label: 'Ansiedad' },
+    { emoji: '😢', label: 'Triste' }, { emoji: '😠', label: 'Frustrado' },
+    { emoji: '😴', label: 'Agotado' }, { emoji: '🌀', label: 'Sobrepensando' },
+  ];
+  const validations = {
+    'En calma': 'Qué bonito notarlo. Disfruta este momento.',
+    'Bien': 'Me alegra saberlo. Te lo mereces.',
+    'Neutral': 'Está bien estar así. No todo tiene que sentirse mucho.',
+    'Ansiedad': 'Tiene sentido. Estás aquí, estás a salvo. Respira conmigo cuando quieras.',
+    'Triste': 'Es válido sentirse así. No tienes que arreglarlo ahora.',
+    'Frustrado': 'Algo te pesa. Está bien sentirlo. No te exijas más por ahora.',
+    'Agotado': 'Has cargado mucho. Descansar también es hacer algo importante.',
+    'Sobrepensando': 'Lo notaste. Ya solo eso es estar fuera del bucle. Puedes aparcar el pensamiento o ver pasar las hojas.',
+  };
+
+  if (state.ephemeral.journalSaved) {
+    app.innerHTML = `
+      <div class="flex-center-col center" style="padding: 0 1rem;">
+        ${lumiSVG(0.9)}
+        <p class="text-prose mt-6" style="font-size: 1.25rem; max-width: 18rem;">${validations[state.ephemeral.selectedLabel]}</p>
+      </div>
+    `;
+    setT(() => nav('home'), 3500);
+    return;
+  }
+
+  app.innerHTML = `
+    ${backBtn()}
+    <div class="center mt-4">
+      <p class="label-top">Tu momento</p>
+      <h2 class="title">¿Cómo te sientes ahora?</h2>
+    </div>
+    <div class="mood-grid">
+      ${moods.map(m => `
+        <button class="mood-btn ${state.ephemeral.selectedLabel === m.label ? 'selected' : ''}" onclick="state.ephemeral.selectedEmoji='${m.emoji}'; state.ephemeral.selectedLabel='${m.label}'; render();">
+          <span class="emoji">${m.emoji}</span>
+          <span class="label">${m.label}</span>
+        </button>
+      `).join('')}
+    </div>
+    ${state.ephemeral.selectedLabel ? `
+      <div class="mt-6 fade-in">
+        <textarea id="journalNote" placeholder="Si quieres, escribe una palabra o frase. O déjalo en blanco." rows="3"></textarea>
+        <button class="btn-primary" style="margin-top: 0.75rem;" onclick="saveJournalEntry()">Guardar</button>
+      </div>
+    ` : ''}
+  `;
+}
+function saveJournalEntry() {
+  const note = document.getElementById('journalNote').value;
+  state.journal.unshift({
+    id: Date.now(),
+    mood: state.ephemeral.selectedEmoji,
+    label: state.ephemeral.selectedLabel,
+    note,
+    timestamp: new Date().toISOString()
+  });
+  if (state.journal.length > 100) state.journal = state.journal.slice(0, 100);
+  saveJournal();
+  state.ephemeral.journalSaved = true;
+  render();
+}
+
+// ============== COMPAÑÍA ==============
+function renderCompany(app) {
+  const encouragement = ['Aquí estoy contigo.', 'Vas bien. Sigue a tu ritmo.', 'No tienes que apurarte.', 'Estoy a tu lado.', 'Lo estás haciendo.'];
+  if (!state.ephemeral.companyRunning) {
+    app.innerHTML = `
+      ${backBtn()}
+      <div class="center mt-4">
+        <p class="label-top">Acompañamiento</p>
+        <h2 class="title">Hagamos algo juntos</h2>
+      </div>
+      <div class="flex-1 flex items-center justify-center">${lumiSVG(1)}</div>
+      <div class="space-y-3">
+        <input type="text" id="taskName" placeholder="¿Qué vas a hacer? (opcional)" />
+        <button class="btn-primary" onclick="startCompany()">Empezar juntos</button>
+      </div>
+    `;
+    return;
+  }
+  const s = state.ephemeral.companySec || 0;
+  const idx = state.ephemeral.companyIdx || 0;
+  const m = Math.floor(s / 60), sec = s % 60;
+  app.innerHTML = `
+    ${backBtn()}
+    <div class="center mt-4">
+      <p class="label-top">Acompañamiento</p>
+      <h2 class="title">${encouragement[idx]}</h2>
+    </div>
+    <div class="flex-1 flex items-center justify-center">${lumiSVG(1)}</div>
+    <div class="center mb-4">
+      <p class="counter-label" style="text-transform: uppercase; letter-spacing: 0.1em;">${escapeHtml(state.ephemeral.task || 'Tu tarea')}</p>
+      <p class="counter-big">${m}:${sec.toString().padStart(2,'0')}</p>
+    </div>
+    <button class="btn-secondary" onclick="stopCompany()">Terminar</button>
+  `;
+}
+function startCompany() {
+  state.ephemeral.task = document.getElementById('taskName').value || '';
+  state.ephemeral.companyRunning = true;
+  state.ephemeral.companySec = 0;
+  state.ephemeral.companyIdx = 0;
+  render();
+  setI(() => {
+    if (state.view !== 'company') return;
+    state.ephemeral.companySec = (state.ephemeral.companySec || 0) + 1;
+    if (state.ephemeral.companySec % 30 === 0) {
+      state.ephemeral.companyIdx = ((state.ephemeral.companyIdx || 0) + 1) % 5;
+    }
+    render();
+  }, 1000);
+}
+function stopCompany() {
+  clearTimers();
+  state.ephemeral.companyRunning = false;
+  state.ephemeral.companySec = 0;
+  render();
+}
+
+// ============== GRACIAS MENTE ==============
+function renderThankMind(app) {
+  const messages = [
+    'Gracias, mente. Sé que intentas cuidarme.',
+    'Gracias por avisarme. Lo he escuchado.',
+    'Gracias por preocuparte. Lo tengo presente.',
+    'Lo sé, mente. Sigue ahí si quieres.',
+  ];
+  if (state.ephemeral.thankResponse) {
+    if (!state.ephemeral.thankMsg) state.ephemeral.thankMsg = messages[Math.floor(Math.random() * messages.length)];
+    app.innerHTML = `
+      <div class="flex-center-col center" style="padding: 0 1rem;">
+        ${lumiSVG(0.8)}
+        <p class="italic" style="color: #fcd34d; font-size: 0.875rem; margin-top: 1.5rem;">tu mente dice:</p>
+        <p class="sans" style="color: rgba(255, 251, 235, 0.8); font-size: 0.875rem; margin-top: 0.5rem; max-width: 18rem;">"${escapeHtml(state.ephemeral.thought)}"</p>
+        <p class="italic" style="color: #fcd34d; font-size: 0.875rem; margin-top: 1.5rem;">tú respondes:</p>
+        <p class="italic" style="color: rgba(255, 251, 235, 0.95); font-size: 1.25rem; margin-top: 0.5rem; max-width: 18rem; line-height: 1.5;">${state.ephemeral.thankMsg}</p>
+        <p class="sans italic" style="color: rgba(254, 243, 199, 0.5); font-size: 0.75rem; margin-top: 1.5rem; max-width: 18rem;">Esta técnica de ACT desactiva la lucha. Cuando no peleas con el pensamiento, pierde fuerza.</p>
+        <button class="btn-primary" style="margin-top: 2rem; max-width: 12rem;" onclick="nav('home')">Volver</button>
+      </div>
+    `;
+    return;
+  }
+  app.innerHTML = `
+    ${backBtn()}
+    <div class="center mt-4">
+      <p class="label-top">Desactivación</p>
+      <h2 class="title">Gracias, mente</h2>
+    </div>
+    <div class="flex-1 flex flex-col mt-4 mb-4" style="justify-content: center;">
+      <p class="text-prose">Cuando un pensamiento vuelve una y otra vez, tu mente está intentando protegerte.</p>
+      <p class="text-prose">En lugar de pelear con él, le das las gracias. Y sigues.</p>
+    </div>
+    <div class="space-y-2">
+      <textarea id="thankText" placeholder="¿Qué pensamiento vuelve una y otra vez?" rows="3"></textarea>
+      <button class="btn-primary" onclick="state.ephemeral.thought = document.getElementById('thankText').value.trim(); if(state.ephemeral.thought) { state.ephemeral.thankResponse = true; render(); }">Darle las gracias</button>
+    </div>
+  `;
+}
+
+// ============== HORA DE PENSAR ==============
+function renderWorryTime(app) {
+  const worries = state.worries.filter(w => !w.processed);
+  const formatTime = (h, m) => `${h}:${m.toString().padStart(2,'0')}`;
+  app.innerHTML = `
+    ${backBtn()}
+    <div class="center mt-4">
+      <p class="label-top">Hora de pensar</p>
+      <h2 class="title">Tus pensamientos aparcados</h2>
+      ${!state.ephemeral.editingWindow ? `
+        <button class="badge-config" onclick="state.ephemeral.editingWindow = true; render();">
+          ventana: ${formatTime(state.worryWindow.hour, state.worryWindow.minute)} · ${state.worryWindow.duration} min ✎
+        </button>
+      ` : ''}
+    </div>
+    ${state.ephemeral.editingWindow ? `
+      <div class="info-card mt-4 fade-in">
+        <p class="italic" style="color: rgba(255, 251, 235, 0.8); margin-bottom: 0.75rem;">Configura tu ventana</p>
+        <div class="config-grid">
+          <div>
+            <label class="config-label">Hora</label>
+            <input type="number" class="config-input" id="cfgH" min="0" max="23" value="${state.worryWindow.hour}" />
+          </div>
+          <div>
+            <label class="config-label">Minutos</label>
+            <input type="number" class="config-input" id="cfgM" min="0" max="59" value="${state.worryWindow.minute}" />
+          </div>
+          <div>
+            <label class="config-label">Duración</label>
+            <input type="number" class="config-input" id="cfgD" min="5" max="60" value="${state.worryWindow.duration}" />
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn-primary" style="flex:1; padding: 0.5rem;" onclick="saveWindow()">Guardar</button>
+          <button class="btn-secondary" style="flex:1; padding: 0.5rem;" onclick="state.ephemeral.editingWindow = false; render();">Cancelar</button>
+        </div>
+      </div>
+    ` : ''}
+    <div class="flex-1" style="overflow-y: auto; margin: 1rem 0;">
+      ${worries.length === 0 ? `
+        <div class="flex-center-col" style="padding: 3rem 0;">
+          ${lumiSVG(0.6)}
+          <p class="sans" style="color: rgba(254, 243, 199, 0.4); font-size: 0.875rem; margin-top: 1rem;">No tienes pensamientos aparcados.</p>
+        </div>
+      ` : `
+        <p class="sans" style="color: rgba(254, 243, 199, 0.5); font-size: 0.75rem; margin-bottom: 0.75rem;">
+          Ahora puedes mirarlos. Pregúntate: ¿sigue siendo urgente? ¿Hay algo concreto que pueda hacer? ¿O ya pasó?
+        </p>
+        ${worries.map(w => `
+          <div class="history-item">
+            <p class="italic" style="color: rgba(255, 251, 235, 0.9);">${escapeHtml(w.text)}</p>
+            <p class="history-time" style="margin-top: 0.5rem;">${new Date(w.timestamp).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
+            <div class="flex gap-2 mt-4">
+              <button class="btn-secondary" style="flex:1; padding: 0.5rem; font-size: 0.75rem;" onclick="markProcessed(${w.id})">Ya lo miré</button>
+              <button class="btn-secondary" style="padding: 0.5rem 0.75rem; font-size: 0.75rem;" onclick="deleteWorry(${w.id})">Borrar</button>
+            </div>
+          </div>
+        `).join('')}
+      `}
+    </div>
+  `;
+}
+function saveWindow() {
+  state.worryWindow = {
+    hour: parseInt(document.getElementById('cfgH').value) || 0,
+    minute: parseInt(document.getElementById('cfgM').value) || 0,
+    duration: parseInt(document.getElementById('cfgD').value) || 20,
+  };
+  saveWorryWindow();
+  state.ephemeral.editingWindow = false;
+  render();
+}
+function markProcessed(id) {
+  state.worries = state.worries.map(w => w.id === id ? {...w, processed: true} : w);
+  saveWorries();
+  render();
+}
+function deleteWorry(id) {
+  state.worries = state.worries.filter(w => w.id !== id);
+  saveWorries();
+  render();
+}
+
+// ============== HISTORIAL ==============
+function renderHistory(app) {
+  const formatDate = (iso) => {
+    const d = new Date(iso); const now = new Date(); const diff = (now - d) / 1000 / 60;
+    if (diff < 1) return 'ahora';
+    if (diff < 60) return `hace ${Math.floor(diff)} min`;
+    if (diff < 1440) return `hace ${Math.floor(diff/60)} h`;
+    return d.toLocaleDateString('es', { day: 'numeric', month: 'short' });
+  };
+  app.innerHTML = `
+    ${backBtn()}
+    <div class="center mt-4 mb-4">
+      <p class="label-top">Tu camino</p>
+      <h2 class="title">Lo que has compartido</h2>
+    </div>
+    <div class="flex-1" style="overflow-y: auto;">
+      ${state.journal.length === 0 ? `<p class="sans center" style="color: rgba(254, 243, 199, 0.4); font-size: 0.875rem;">Aún no hay registros</p>` :
+        state.journal.map(e => `
+          <div class="history-item">
+            <div class="history-row">
+              <span class="history-emoji">${e.mood}</span>
+              <div style="flex:1; min-width: 0;">
+                <div class="history-meta">
+                  <p class="italic" style="color: rgba(255, 251, 235, 0.9);">${escapeHtml(e.label)}</p>
+                  <p class="history-time">${formatDate(e.timestamp)}</p>
+                </div>
+                ${e.note ? `<p class="history-note">${escapeHtml(e.note)}</p>` : ''}
+              </div>
+            </div>
+          </div>
+        `).join('')
+      }
+    </div>
+  `;
+}
+
+// ============== BOOT ==============
+load();
+makeStars();
+render();
+</script>
+
+</body>
+</html>
